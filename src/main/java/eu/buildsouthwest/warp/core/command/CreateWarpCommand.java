@@ -83,7 +83,7 @@ public class CreateWarpCommand extends Command implements CommandExecutor {
 
                 plugin.getLogger().info(opt.get() + " and geo data: " + geo.get().latitude() + ", " + geo.get().longitude() );
                 Author newAuthor = new Author(pl.getUniqueId(), pl.getName());
-                Warp newWarp = new Warp(uuid, opt.get() + "_" + warpName, pl.getWorld().getName(), "", "warp", x, y, z, pitch, yaw, "minecraft:yellow_wool", geo, Optional.empty(), Optional.empty());
+                Warp newWarp = new Warp(uuid, opt.get() + "_" + warpName, pl.getWorld().getName(), "", "warp", x, y, z, pitch, yaw, "minecraft:yellow_wool", Optional.of(newAuthor), geo, Optional.empty(), Optional.empty());
 
                 plugin.getLogger().info("[Warp_System_Create_Warp] Found geo and location data, sending to DB");
                 repo.create(newWarp, newAuthor, geo.get());

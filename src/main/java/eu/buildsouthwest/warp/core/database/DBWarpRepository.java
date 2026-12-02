@@ -16,7 +16,10 @@ public class DBWarpRepository implements WarpRepository {
     private final String NEW_WARP = "INSERT IGNORE INTO bte_warps (id,`name`,world,`description`,`type`,`x`,`y`,`z`,pitch,yaw,icon,visits,creatorId,creationDate) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,NOW());";
     private final String NEW_AUTHOR = "INSERT IGNORE INTO author (creatorId,creatorName) VALUES (?,?);";
     private final String NEW_GEO = "INSERT IGNORE INTO geo_meta (`warpId`, `latitude`, `longitude`, `state`) VALUES (?,?,?, '');";
-    private final String DROP_WARP = "DELETE FROM bte_warps WHERE id = ?";
+    private final String DROP_WARP = "DELETE FROM bte_warps WHERE id = ?;";
+    private final String UPDATE_DESC = "UPDATE bte_warps SET `description` = ? WHERE id = ?;";
+    private final String UPDATE_ICON = "UPDATE bte_warps SET `icon` = ? WHERE id = ?;";
+    private final String UPDATE_TYPE = "UPDATE bte_warps SET `type` = ? WHERE id = ?;";
 
     private final DatabaseService db;
 
@@ -142,6 +145,84 @@ public class DBWarpRepository implements WarpRepository {
         }, db.executor());
     }
 
+    public CompletableFuture<Boolean> updateDesc(UUID uuid, String desc) {
+        return CompletableFuture.supplyAsync( () -> {
+            try(Connection conn = db.getConnection()){
+                if(conn == null) throw new SQLException("Could not connect to database.");
+                conn.setAutoCommit(false);
+
+                try(PreparedStatement updateQuery = conn.prepareStatement(UPDATE_DESC)){
+                    updateQuery.setString(1, desc);
+                    updateQuery.setString(2, uuid.toString());
+
+                    if (updateQuery.executeUpdate() >= 1) {
+                        return true;
+                    } else {
+                        throw new SQLException("Failed to update warp");
+                    }
+                } catch (SQLException sqle) {
+                    conn.rollback();
+                    throw sqle;
+                }
+            } catch (SQLException sqle) {
+                sqle.printStackTrace();
+                throw new CompletionException(sqle);
+            }
+        }, db.executor());
+    }
+
+    public CompletableFuture<Boolean> updateIcon(UUID uuid, String icon) {
+        return CompletableFuture.supplyAsync( () -> {
+            try(Connection conn = db.getConnection()){
+                if(conn == null) throw new SQLException("Could not connect to database.");
+                conn.setAutoCommit(false);
+
+                try(PreparedStatement updateQuery = conn.prepareStatement(UPDATE_ICON)){
+                    updateQuery.setString(1, icon);
+                    updateQuery.setString(2, uuid.toString());
+
+                    if (updateQuery.executeUpdate() >= 1) {
+                        return true;
+                    } else {
+                        throw new SQLException("Failed to update warp");
+                    }
+                } catch (SQLException sqle) {
+                    conn.rollback();
+                    throw sqle;
+                }
+            } catch (SQLException sqle) {
+                sqle.printStackTrace();
+                throw new CompletionException(sqle);
+            }
+        });
+    }
+
+    public CompletableFuture<Boolean> updateType(UUID uuid, String type){
+        return CompletableFuture.supplyAsync( () -> {
+            try(Connection conn = db.getConnection()){
+                if(conn == null) throw new SQLException("Could not connect to database.");
+                conn.setAutoCommit(false);
+
+                try(PreparedStatement updateQuery = conn.prepareStatement(UPDATE_TYPE)){
+                    updateQuery.setString(1, type);
+                    updateQuery.setString(2, uuid.toString());
+
+                    if (updateQuery.executeUpdate() >= 1) {
+                        return true;
+                    } else {
+                        throw new SQLException("Failed to update warp type");
+                    }
+                } catch (SQLException sqle) {
+                    conn.rollback();
+                    throw sqle;
+                }
+            } catch (SQLException sqle) {
+                sqle.printStackTrace();
+                throw new CompletionException(sqle);
+            }
+        });
+    }
+
     private void log(String message, PreparedStatement query, int rows) throws SQLException{
         Logger log = Bukkit.getLogger();
 
@@ -212,7 +293,7 @@ final class CityHubMapper{
 final class AuthorMapper{
     private AuthorMapper(){}
     static Optional<Author> map(ResultSet rs) throws SQLException {
-        String authName = rs.getString("e.creatorName");
+        String authName = rs.getString("a.creatorName");
 
         if(authName == null) return Optional.empty();
         return Optional.of(new Author(UUID.fromString(rs.getString("a_creatorId")), authName));

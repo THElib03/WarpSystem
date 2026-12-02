@@ -8,7 +8,8 @@ import java.util.UUID;
 
 public interface WarpCache {
 
-    Optional<Warp> getWarp(UUID uuid);
+    Optional<Warp> findById(UUID uuid);
+    Optional<Warp> findByName(String name);
     Map<UUID, Warp> getAll();
     void put(UUID uuid, Warp warp);
     void putAll(Map<UUID, Warp> warps);

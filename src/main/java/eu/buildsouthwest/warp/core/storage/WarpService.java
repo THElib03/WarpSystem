@@ -28,8 +28,10 @@ public class WarpService {
     }
 
     public Optional<Warp> findById(UUID uuid){
-        return cache.getWarp(uuid);
+        return cache.findById(uuid);
     }
+
+    public Optional<Warp> findByName(String name){ return cache.findByName(name); }
 
     public CompletableFuture<Boolean> create(Warp warp, Author author, GeoMetadata geo){
         return repo.create(warp, author, geo).thenApply(ok -> {
@@ -46,7 +48,7 @@ public class WarpService {
     }
 
     public void startRefreshTask(){
-        long time = 20L*60*5;
+        long time = 20L*3600; // 1 hour refresh rate
         Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, this::refresh, time, time);
     }
 

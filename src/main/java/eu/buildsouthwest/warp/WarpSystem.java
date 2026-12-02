@@ -69,7 +69,7 @@ public final class WarpSystem extends JavaPlugin {
 
         //Register warp commands
         plugin.getCommand("createwarp").setExecutor(new CreateWarpCommand(plugin));
-//        plugin.getCommand("setwarp").setExecutor(new SetWarpCommand(plugin));
+        plugin.getCommand("setwarp").setExecutor(new SetWarpCommand(plugin));
         plugin.getCommand("warp").setExecutor(new WarpCommand(plugin));
     }
 
@@ -82,6 +82,6 @@ public final class WarpSystem extends JavaPlugin {
     public static WarpConfig getWarpConfig() {
         return warpConfig;
     }
-    public static DatabaseService getDatabaseService() { return databaseService; }
+    public DatabaseService getDatabaseService() { return databaseService; }
     public WarpService getCacheService() { return cacheService; }
 }

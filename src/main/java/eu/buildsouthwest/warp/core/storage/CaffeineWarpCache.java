@@ -11,8 +11,17 @@ public class CaffeineWarpCache implements WarpCache{
     private final Cache<UUID, Warp> cache = Caffeine.newBuilder().build();
 
     @Override
-    public Optional<Warp> getWarp(UUID uuid) {
+    public Optional<Warp> findById(UUID uuid) {
         return Optional.ofNullable(cache.getIfPresent(uuid));
+    }
+
+    @Override
+    public Optional<Warp> findByName(String name) {
+        if(name == null) return Optional.empty();
+
+        return cache.asMap().values().stream()
+                .filter(warp -> warp.displayName().equalsIgnoreCase(name))
+                .findFirst();
     }
 
     @Override

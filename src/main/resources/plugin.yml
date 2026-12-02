@@ -19,12 +19,12 @@ commands:
     usage: /createwarp <name>
   setwarp:
     description: Edit some value of an existing warp
-    usage: /createwarp <field> [value]
+    usage: /setwarp <player> <field> [value]
   warp:
     description: Travel to one of our highlighted builds
     usage: /warp <warp>
 
 permissions:
-  warp.test:
+  warp.system:
     description: ""
     default: op
