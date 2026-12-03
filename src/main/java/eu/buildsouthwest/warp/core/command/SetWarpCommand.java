@@ -51,10 +51,11 @@ public class SetWarpCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        plugin.getLogger().info(args[0]);
         if(args.length >= 2) {
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                 try {
-                    switch (args[0].toLowerCase()) {
+                    switch (args[1].toLowerCase()) {
                         case "type" -> setType(args, pl);
                         case "description" -> setDescription(args, pl);
                         case "icon" -> setIcon(args, pl);
@@ -65,6 +66,7 @@ public class SetWarpCommand implements CommandExecutor, TabCompleter {
                     throw new RuntimeException(e);
                 }
             });
+            return true;
         }
 
         pl.sendMessage(NOTENO);
@@ -82,7 +84,7 @@ public class SetWarpCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 2) {
-            String partial = args[0].toLowerCase();
+            String partial = args[1].toLowerCase();
             return TOPICS.stream()
                     .filter(topic -> topic.startsWith(partial))
                     .collect(Collectors.toList());
@@ -103,9 +105,11 @@ public class SetWarpCommand implements CommandExecutor, TabCompleter {
     private void setType(String[] args, Player pl) {
         Optional<Warp> warp = cache.findByName(args[0]);
         if(args.length == 3 && warp.isPresent()) {
-            repo.updateType(warp.get().uuid(), args[2]);
+            validateResponse(repo.updateType(warp.get().uuid(), args[2]), pl);
+            return;
         } else if (args.length == 2 && warp.isPresent()) {
-            repo.updateType(warp.get().uuid(), "");
+            validateResponse(repo.updateType(warp.get().uuid(), ""), pl);
+            return;
         }
 
         pl.sendMessage(NOWARP);
@@ -114,9 +118,11 @@ public class SetWarpCommand implements CommandExecutor, TabCompleter {
     private void setIcon(String[] args, Player pl) {
         Optional<Warp> warp = cache.findByName(args[0]);
         if(args.length == 3 && warp.isPresent()) {
-            repo.updateIcon(warp.get().uuid(), args[2]);
+            validateResponse(repo.updateIcon(warp.get().uuid(), args[2]), pl);
+            return;
         } else if (args.length == 2 && warp.isPresent()) {
-            repo.updateIcon(warp.get().uuid(), "");
+            validateResponse(repo.updateIcon(warp.get().uuid(), ""), pl);
+            return;
         }
 
         pl.sendMessage(NOWARP);
@@ -126,8 +132,10 @@ public class SetWarpCommand implements CommandExecutor, TabCompleter {
         Optional<Warp> warp = cache.findByName(args[0]);
         if(args.length == 3 && warp.isPresent()) {
             validateResponse(repo.updateDesc(warp.get().uuid(), args[2]), pl);
+            return;
         } else if (args.length == 2 && warp.isPresent()) {
             validateResponse(repo.updateDesc(warp.get().uuid(), ""), pl);
+            return;
         }
 
         pl.sendMessage(NOWARP);
@@ -139,7 +147,7 @@ public class SetWarpCommand implements CommandExecutor, TabCompleter {
         }))
         .exceptionally( ex -> {
             Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-            plugin.getLogger().severe("Delete failed: " + cause.getMessage());
+            plugin.getLogger().severe("Edit failed: " + cause.getMessage());
 
             Bukkit.getScheduler().runTask(plugin, () -> {
                 pl.sendMessage(ERROR);
