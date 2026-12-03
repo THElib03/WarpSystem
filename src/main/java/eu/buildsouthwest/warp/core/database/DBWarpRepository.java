@@ -74,7 +74,6 @@ public class DBWarpRepository implements WarpRepository {
     public CompletableFuture<Boolean> create(Warp warp, Author auth, GeoMetadata geo) {
         return CompletableFuture.supplyAsync( () -> {
             try (Connection conn = db.getConnection();){
-                if(conn == null) throw new SQLException("Could not connect to database.");
                 conn.setAutoCommit(false);
 
                 try (PreparedStatement queryAuthor = conn.prepareStatement(NEW_AUTHOR);
@@ -122,21 +121,14 @@ public class DBWarpRepository implements WarpRepository {
 
     public CompletableFuture<Boolean> delete(UUID uuid){
         return CompletableFuture.supplyAsync( () -> {
-            try(Connection conn = db.getConnection()){
-                if(conn == null) throw new SQLException("Could not connect to database.");
-                conn.setAutoCommit(false);
+            try(Connection conn = db.getConnection();
+            PreparedStatement dropQuery = conn.prepareStatement(DROP_WARP)) {
+                dropQuery.setString(1, uuid.toString());
 
-                try (PreparedStatement dropQuery = conn.prepareStatement(DROP_WARP)) {
-                    dropQuery.setString(1, uuid.toString());
-
-                    if (dropQuery.executeUpdate() >= 1) {
-                        return true;
-                    } else {
-                        throw new SQLException("Failed to delete warp");
-                    }
-                } catch (SQLException sqle) {
-                    conn.rollback();
-                    throw sqle;
+                if (dropQuery.executeUpdate() >= 1) {
+                    return true;
+                } else {
+                    return false;
                 }
             } catch (SQLException sqle) {
                 sqle.printStackTrace();
@@ -147,22 +139,15 @@ public class DBWarpRepository implements WarpRepository {
 
     public CompletableFuture<Boolean> updateDesc(UUID uuid, String desc) {
         return CompletableFuture.supplyAsync( () -> {
-            try(Connection conn = db.getConnection()){
-                if(conn == null) throw new SQLException("Could not connect to database.");
-                conn.setAutoCommit(false);
+            try(Connection conn = db.getConnection();
+            PreparedStatement updateQuery = conn.prepareStatement(UPDATE_DESC)){
+                updateQuery.setString(1, desc);
+                updateQuery.setString(2, uuid.toString());
 
-                try(PreparedStatement updateQuery = conn.prepareStatement(UPDATE_DESC)){
-                    updateQuery.setString(1, desc);
-                    updateQuery.setString(2, uuid.toString());
-
-                    if (updateQuery.executeUpdate() >= 1) {
-                        return true;
-                    } else {
-                        throw new SQLException("Failed to update warp");
-                    }
-                } catch (SQLException sqle) {
-                    conn.rollback();
-                    throw sqle;
+                if (updateQuery.executeUpdate() >= 1) {
+                    return true;
+                } else {
+                    return false;
                 }
             } catch (SQLException sqle) {
                 sqle.printStackTrace();
@@ -173,22 +158,15 @@ public class DBWarpRepository implements WarpRepository {
 
     public CompletableFuture<Boolean> updateIcon(UUID uuid, String icon) {
         return CompletableFuture.supplyAsync( () -> {
-            try(Connection conn = db.getConnection()){
-                if(conn == null) throw new SQLException("Could not connect to database.");
-                conn.setAutoCommit(false);
+            try(Connection conn = db.getConnection();
+            PreparedStatement updateQuery = conn.prepareStatement(UPDATE_ICON)){
+                updateQuery.setString(1, icon);
+                updateQuery.setString(2, uuid.toString());
 
-                try(PreparedStatement updateQuery = conn.prepareStatement(UPDATE_ICON)){
-                    updateQuery.setString(1, icon);
-                    updateQuery.setString(2, uuid.toString());
-
-                    if (updateQuery.executeUpdate() >= 1) {
-                        return true;
-                    } else {
-                        throw new SQLException("Failed to update warp");
-                    }
-                } catch (SQLException sqle) {
-                    conn.rollback();
-                    throw sqle;
+                if (updateQuery.executeUpdate() >= 1) {
+                    return true;
+                } else {
+                    throw new SQLException("Failed to update warp");
                 }
             } catch (SQLException sqle) {
                 sqle.printStackTrace();
@@ -199,22 +177,15 @@ public class DBWarpRepository implements WarpRepository {
 
     public CompletableFuture<Boolean> updateType(UUID uuid, String type){
         return CompletableFuture.supplyAsync( () -> {
-            try(Connection conn = db.getConnection()){
-                if(conn == null) throw new SQLException("Could not connect to database.");
-                conn.setAutoCommit(false);
+            try(Connection conn = db.getConnection();
+            PreparedStatement updateQuery = conn.prepareStatement(UPDATE_TYPE)){
+                updateQuery.setString(1, type);
+                updateQuery.setString(2, uuid.toString());
 
-                try(PreparedStatement updateQuery = conn.prepareStatement(UPDATE_TYPE)){
-                    updateQuery.setString(1, type);
-                    updateQuery.setString(2, uuid.toString());
-
-                    if (updateQuery.executeUpdate() >= 1) {
-                        return true;
-                    } else {
-                        throw new SQLException("Failed to update warp type");
-                    }
-                } catch (SQLException sqle) {
-                    conn.rollback();
-                    throw sqle;
+                if (updateQuery.executeUpdate() >= 1) {
+                    return true;
+                } else {
+                    throw new SQLException("Failed to update warp type");
                 }
             } catch (SQLException sqle) {
                 sqle.printStackTrace();

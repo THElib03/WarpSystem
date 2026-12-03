@@ -11,20 +11,32 @@ api-version: '26.3'
 load: POSTWORLD
 
 commands:
-  test:
-    description: test the DB
-    usage: /test
   createwarp:
     description: Create a new Warp in your position
-    usage: /createwarp <name>
+    usage: /createwarp <name> <player>
+    permission: warp.create
+    permission-message: You're not allowed to use this command
   setwarp:
     description: Edit some value of an existing warp
-    usage: /setwarp <player> <field> [value]
+    usage: /setwarp <warp> <field> [value]
+    permission: warp.set
+    permission-message: You're not allowed to use this command
+  delwarp:
+    description: Delete a warp
+    usage: /setwarp <warp>
+    permission: warp.delete
+    permission-message: You're not allowed to use this command
   warp:
     description: Travel to one of our highlighted builds
     usage: /warp <warp>
 
 permissions:
-  warp.system:
-    description: ""
+  warp.create:
+    description: "If a player can create new warps"
+    default: op
+  warp.set:
+    description: "If the player can edit basic info of the warps"
+    default: op
+  warp.delete:
+    description: "If the player can delete warps"
     default: op
