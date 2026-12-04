@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class CreateWarpCommand extends Command implements CommandExecutor {
+public class CreateWarpCommand implements CommandExecutor {
     private final Component NONPLAYER = Component.text("This command can only be run by a player.", NamedTextColor.RED);
     private final Component INVALID_NAME = Component.text("Invalid warp name! Please use standard characters from the Latin alphabet.", NamedTextColor.RED);
     private final Component INVALID_COORD = Component.text("No coordinates were received from the BTE API! Warp creation will carry on but please contact server staff about this error.", NamedTextColor.YELLOW);
@@ -33,8 +33,6 @@ public class CreateWarpCommand extends Command implements CommandExecutor {
     private DBWarpRepository repo;
 
     public CreateWarpCommand(WarpSystem plugin) {
-        super("createwarp");
-
         this.plugin = plugin;
         this.repo = new DBWarpRepository(plugin.getDatabaseService());
         this.api = new ApiService();
@@ -114,11 +112,5 @@ public class CreateWarpCommand extends Command implements CommandExecutor {
     private static String capitalize(String s) {
         if (s == null || s.isEmpty()) return "";
         return s.substring(0, 1).toUpperCase(Locale.ENGLISH) + s.substring(1);
-    }
-
-    @Override
-    public boolean execute(@NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
-        plugin.getLogger().info("[createwarp] execute called by " + sender.getName() + " args=" + Arrays.toString(args));
-        return onCommand(sender,this,commandLabel,args);
     }
 }

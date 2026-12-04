@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "eu.buildsouthwest"
-version = "0.2-Alpha"
+version = "0.3-Beta"
 
 repositories {
     mavenCentral()

@@ -1,5 +1,5 @@
 name: WarpSystem
-version: '0.2-Alpha'
+version: '0.3-Beta'
 description: "Custom database controller for Build SouthWest Europe's server"
 authors:
   - DonatiFilippo
@@ -23,7 +23,7 @@ commands:
     permission-message: You're not allowed to use this command
   delwarp:
     description: Delete a warp
-    usage: /setwarp <warp>
+    usage: /delwarp <warp>
     permission: warp.delete
     permission-message: You're not allowed to use this command
   warp:

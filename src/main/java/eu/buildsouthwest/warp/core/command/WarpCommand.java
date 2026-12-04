@@ -36,6 +36,7 @@ public class WarpCommand implements CommandExecutor, TabCompleter {
             cs.sendMessage(NONPLAYER);
             return true;
         }
+
         if (args.length == 1) {
             Optional<Warp> warpOpt = cache.getAll().values().stream()
                     .filter(warp -> warp.displayName().toLowerCase(Locale.ENGLISH).equals(args[0].toLowerCase(Locale.ENGLISH)))
