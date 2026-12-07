@@ -46,6 +46,7 @@ public class WarpCommand implements CommandExecutor, TabCompleter {
                 cs.sendMessage(NOWARP1
                         .append(Component.text(args[0], NamedTextColor.RED))
                         .append(NOWARP2));
+                return true;
             }
 
             Warp warpTo  = warpOpt.get();
