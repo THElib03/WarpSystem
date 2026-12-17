@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS bte_warps (
     visits INT DEFAULT 0,
     creationDate DATETIME NOT NULL DEFAULT now()
     creatorId UUID NOT NULL,
+    disable BOOL DEFAULT 0,
     CONSTRAINT `author_FK` FOREIGN KEY (`creatorId`) REFERENCES `author` (`creatorId`) ON DELETE SET NULL ON UPDATE CASCADE
 );
 
