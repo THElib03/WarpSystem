@@ -51,7 +51,6 @@ public class SetWarpCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        plugin.getLogger().info(args[0]);
         if(args.length >= 2) {
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                 try {
@@ -66,6 +65,8 @@ public class SetWarpCommand implements CommandExecutor, TabCompleter {
                     throw new RuntimeException(e);
                 }
             });
+
+            cache.refresh();
             return true;
         }
 

@@ -2,10 +2,10 @@ package eu.buildsouthwest.warp.core.command;
 
 import eu.buildsouthwest.warp.WarpSystem;
 import eu.buildsouthwest.warp.core.api.ApiService;
-import eu.buildsouthwest.warp.core.database.DBWarpRepository;
 import eu.buildsouthwest.warp.core.model.Author;
 import eu.buildsouthwest.warp.core.model.GeoMetadata;
 import eu.buildsouthwest.warp.core.model.Warp;
+import eu.buildsouthwest.warp.core.storage.WarpService;
 import eu.buildsouthwest.warp.util.NameSanitizer;
 import eu.buildsouthwest.warp.util.NameValidator;
 import net.kyori.adventure.text.Component;
@@ -15,7 +15,6 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -26,20 +25,20 @@ import java.util.stream.Collectors;
 public class CreateWarpCommand implements CommandExecutor {
     private final Component NONPLAYER = Component.text("This command can only be run by a player.", NamedTextColor.RED);
     private final Component INVALID_NAME = Component.text("Invalid warp name! Please use standard characters from the Latin alphabet.", NamedTextColor.RED);
-    private final Component INVALID_COORD = Component.text("No coordinates were received from the BTE API! Warp creation will carry on but please contact server staff about this error.", NamedTextColor.YELLOW);
     private final Component GEO_ERROR = Component.text("Failed to fetch geolocation of the warp, please contact staff about this message.", NamedTextColor.RED);
     private final Component OSM_ERROR = Component.text("Failed to reach OpenStreetMap locator API, please contact staff about this message.", NamedTextColor.RED);
     private final Component PARSE_ERROR = Component.text("Failed to process the new warp name, please make sure to not use special characters, emojis and only characters from the Latin alphabet or you can contact staff about this message.", NamedTextColor.RED);
     private final Component ERROR = Component.text("Failed to reach APIs for warp creation, please contact staff about this message.", NamedTextColor.RED);
     private final Component SUCCESS = Component.text("New warp created, name is ", NamedTextColor.GREEN);
+
     private final WarpSystem plugin;
     private final ApiService api;
-    private DBWarpRepository repo;
+    private final WarpService cache;
 
     public CreateWarpCommand(WarpSystem plugin) {
         this.plugin = plugin;
-        this.repo = new DBWarpRepository(plugin.getDatabaseService());
         this.api = new ApiService();
+        this.cache = plugin.getCacheService();
     }
 
     @Override
@@ -86,9 +85,8 @@ public class CreateWarpCommand implements CommandExecutor {
                 String fullName = opt.get() + "_" + warpName;
                 Warp newWarp = new Warp(uuid, fullName, pl.getWorld().getName(), "", "warp", x, y, z, pitch, yaw, "minecraft:yellow_wool", Optional.of(newAuthor), geo, Optional.empty(), Optional.empty());
 
-                repo.create(newWarp, newAuthor, geo.get());
-                pl.sendMessage(SUCCESS
-                        .append(Component.text(fullName, NamedTextColor.YELLOW)));
+                cache.create(newWarp, newAuthor, geo.get());
+                pl.sendMessage(SUCCESS.append(Component.text(fullName, NamedTextColor.YELLOW)));
             } catch (Exception e) {
                 pl.sendMessage(ERROR);
                 throw new RuntimeException(e);
@@ -100,14 +98,12 @@ public class CreateWarpCommand implements CommandExecutor {
 
     private Optional<String> parseName(String[] args) {
         if(args.length < 1) return Optional.empty();
-        plugin.getLogger().info("args were found");
 
         String joined = Arrays.stream(args)
                 .map(NameSanitizer::sanitize)
                 .filter(w -> w.chars().anyMatch(Character::isLetterOrDigit))
                 .map(w -> capitalize(w.toLowerCase(Locale.ENGLISH)))
                 .collect(Collectors.joining("-"));
-        plugin.getLogger().info("Unvalidated string is: " + joined);
 
         return NameValidator.validate(joined);
     }

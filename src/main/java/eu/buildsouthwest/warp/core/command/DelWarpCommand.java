@@ -21,7 +21,6 @@ import java.util.Optional;
 public class DelWarpCommand implements CommandExecutor, TabCompleter {
     private final WarpSystem plugin;
     private WarpService cache;
-    private DBWarpRepository repo;
 
     private final Component NONPLAYER = Component.text("This command can only be run by a player.", NamedTextColor.RED);
     private final Component EMPTY = Component.text("No arguments were provided.", NamedTextColor.RED);
@@ -34,7 +33,6 @@ public class DelWarpCommand implements CommandExecutor, TabCompleter {
     public DelWarpCommand(WarpSystem plug){
         this.plugin = plug;
         this.cache = plug.getCacheService();
-        this.repo = new DBWarpRepository(plug.getDatabaseService());
     }
 
     @Override
@@ -58,7 +56,7 @@ public class DelWarpCommand implements CommandExecutor, TabCompleter {
 
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                 try {
-                    repo.delete(warpOpt.get().uuid())
+                    cache.delete(warpOpt.get().uuid())
                             .thenAccept(update -> Bukkit.getScheduler().runTask(plugin, () -> {
                                 pl.sendMessage(update ? SUCCESS : FAILURE);
                             }))
