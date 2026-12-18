@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import eu.buildsouthwest.warp.core.model.GeoMetadata;
+import org.bukkit.Bukkit;
 
 import java.io.IOException;
 import java.net.URI;
@@ -18,6 +19,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.logging.Logger;
 
 public class ApiService {
     private final HttpClient client = HttpClient.newBuilder()
@@ -92,5 +94,11 @@ public class ApiService {
 
         JsonArray coords = pos.get(0).getAsJsonArray();
         return Optional.of(new GeoMetadata(coords.get(0).getAsDouble(), coords.get(1).getAsDouble(), ""));
+    }
+
+    private void log(String message){
+        Logger log = Bukkit.getLogger();
+
+        log.info("[SWEU_Warp](ApiService): " + message);
     }
 }

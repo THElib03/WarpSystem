@@ -27,7 +27,11 @@ public class CreateWarpCommand implements CommandExecutor {
     private final Component NONPLAYER = Component.text("This command can only be run by a player.", NamedTextColor.RED);
     private final Component INVALID_NAME = Component.text("Invalid warp name! Please use standard characters from the Latin alphabet.", NamedTextColor.RED);
     private final Component INVALID_COORD = Component.text("No coordinates were received from the BTE API! Warp creation will carry on but please contact server staff about this error.", NamedTextColor.YELLOW);
+    private final Component GEO_ERROR = Component.text("Failed to fetch geolocation of the warp, please contact staff about this message.", NamedTextColor.RED);
+    private final Component OSM_ERROR = Component.text("Failed to reach OpenStreetMap locator API, please contact staff about this message.", NamedTextColor.RED);
+    private final Component PARSE_ERROR = Component.text("Failed to process the new warp name, please make sure to not use special characters, emojis and only characters from the Latin alphabet or you can contact staff about this message.", NamedTextColor.RED);
     private final Component ERROR = Component.text("Failed to reach APIs for warp creation, please contact staff about this message.", NamedTextColor.RED);
+    private final Component SUCCESS = Component.text("New warp created, name is ", NamedTextColor.GREEN);
     private final WarpSystem plugin;
     private final ApiService api;
     private DBWarpRepository repo;
@@ -63,25 +67,28 @@ public class CreateWarpCommand implements CommandExecutor {
             try{
                 Optional<GeoMetadata> geo = api.fetchCoords(x, z).join();
                 if(geo.isEmpty()){
-                    pl.sendMessage(ERROR);
+                    pl.sendMessage(GEO_ERROR);
                     return;
                 }
 
                 Optional<String> loc = api.fetchLocation(geo.get()).join();
                 if(loc.isEmpty()){
-                    pl.sendMessage(ERROR);
+                    pl.sendMessage(OSM_ERROR);
                     return;
                 }
                 Optional<String> opt = parseName(loc.get().split(" "));
                 if(opt.isEmpty()){
-                    pl.sendMessage(ERROR);
+                    pl.sendMessage(PARSE_ERROR);
                     return;
                 }
 
                 Author newAuthor = new Author(pl.getUniqueId(), pl.getName());
-                Warp newWarp = new Warp(uuid, opt.get() + "_" + warpName, pl.getWorld().getName(), "", "warp", x, y, z, pitch, yaw, "minecraft:yellow_wool", Optional.of(newAuthor), geo, Optional.empty(), Optional.empty());
+                String fullName = opt.get() + "_" + warpName;
+                Warp newWarp = new Warp(uuid, fullName, pl.getWorld().getName(), "", "warp", x, y, z, pitch, yaw, "minecraft:yellow_wool", Optional.of(newAuthor), geo, Optional.empty(), Optional.empty());
 
                 repo.create(newWarp, newAuthor, geo.get());
+                pl.sendMessage(SUCCESS
+                        .append(Component.text(fullName, NamedTextColor.YELLOW)));
             } catch (Exception e) {
                 pl.sendMessage(ERROR);
                 throw new RuntimeException(e);
@@ -93,12 +100,14 @@ public class CreateWarpCommand implements CommandExecutor {
 
     private Optional<String> parseName(String[] args) {
         if(args.length < 1) return Optional.empty();
+        plugin.getLogger().info("args were found");
 
         String joined = Arrays.stream(args)
                 .map(NameSanitizer::sanitize)
                 .filter(w -> w.chars().anyMatch(Character::isLetterOrDigit))
                 .map(w -> capitalize(w.toLowerCase(Locale.ENGLISH)))
                 .collect(Collectors.joining("-"));
+        plugin.getLogger().info("Unvalidated string is: " + joined);
 
         return NameValidator.validate(joined);
     }

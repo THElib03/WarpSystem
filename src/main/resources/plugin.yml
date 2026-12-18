@@ -6,7 +6,7 @@ authors:
   - THElib03
 
 main: eu.buildsouthwest.warp.WarpSystem
-prefix: btewarp
+prefix: SWEU_Warp
 api-version: '26.3'
 load: POSTWORLD
 
