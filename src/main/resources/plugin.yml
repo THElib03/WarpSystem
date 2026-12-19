@@ -1,5 +1,5 @@
 name: WarpSystem
-version: '0.3-Beta'
+version: '0.4-Beta'
 description: "Custom database controller for Build SouthWest Europe's server"
 authors:
   - DonatiFilippo
@@ -26,6 +26,11 @@ commands:
     usage: /delwarp <warp>
     permission: warp.delete
     permission-message: You're not allowed to use this command
+  refreshwarp:
+    description: Flush the cache and populate it from the DB
+    usage: /refreshwarp
+    permission: warp.refresh
+    permission-message: You're not allowed to use this command
   warp:
     description: Travel to one of our highlighted builds
     usage: /warp <warp>
@@ -39,4 +44,7 @@ permissions:
     default: op
   warp.delete:
     description: "If the player can delete warps"
+    default: op
+  warp.refresh:
+    description: "Allow players to update the cache from the database"
     default: op

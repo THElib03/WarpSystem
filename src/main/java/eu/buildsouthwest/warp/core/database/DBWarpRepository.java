@@ -11,8 +11,8 @@ import java.util.concurrent.CompletionException;
 import java.util.logging.Logger;
 
 public class DBWarpRepository implements WarpRepository {
-    private final String GET_WARP = "SELECT b.*, a.*, g.*, e.*, c.* FROM bte_warps b LEFT JOIN author a ON a.creatorId = b.id LEFT JOIN geo_meta g ON g.warpID = b.id LEFT JOIN educational e ON e.warpID = b.id LEFT JOIN city_hub c ON c.warpID = b.id WHERE b.id = ?;";
-    private final String GET_WARPS = "SELECT b.*, a.*, g.*, e.*, c.* FROM bte_warps b LEFT JOIN author a ON a.creatorId = b.id LEFT JOIN geo_meta g ON g.warpID = b.id LEFT JOIN educational e ON e.warpID = b.id LEFT JOIN city_hub c ON c.warpID = b.id AND b.disable = 0";
+    private final String GET_WARP = "SELECT b.*, a.*, g.*, e.*, c.* FROM bte_warps b LEFT JOIN author a ON a.creatorId = b.id LEFT JOIN geo_meta g ON g.warpID = b.id LEFT JOIN educational e ON e.warpID = b.id LEFT JOIN city_hub c ON c.warpID = b.id WHERE b.id = ? AND b.disable = 0;";
+    private final String GET_WARPS = "SELECT b.*, a.*, g.*, e.*, c.* FROM bte_warps b LEFT JOIN author a ON a.creatorId = b.id LEFT JOIN geo_meta g ON g.warpID = b.id LEFT JOIN educational e ON e.warpID = b.id LEFT JOIN city_hub c ON c.warpID = b.id AND b.disable = 0;";
     private final String NEW_WARP = "INSERT IGNORE INTO bte_warps (id,`name`,world,`description`,`type`,`x`,`y`,`z`,pitch,yaw,icon,visits,creatorId,creationDate,disable) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,NOW(),0);";
     private final String NEW_AUTHOR = "INSERT IGNORE INTO author (creatorId,creatorName) VALUES (?,?);";
     private final String NEW_GEO = "INSERT IGNORE INTO geo_meta (`warpId`, `latitude`, `longitude`, `state`) VALUES (?,?,?, '');";

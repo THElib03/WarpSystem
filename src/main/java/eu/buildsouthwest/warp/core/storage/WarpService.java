@@ -52,7 +52,7 @@ public class WarpService {
         Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, this::refresh, time, time);
     }
 
-    public void refresh(){
+    public long refresh(){
         repo.getAllWarps().whenComplete((warps, err) -> {
             if(err != null){
                 plugin.getLogger().log(Level.SEVERE, "Warp cache refresh failed, no data was replaced", err);
@@ -62,5 +62,7 @@ public class WarpService {
             cache.replaceAll(warps);
             plugin.getLogger().info("Warp cache refreshed: " + cache.size() + " warps");
         });
+
+        return cache.size();
     }
 }

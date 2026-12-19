@@ -1,10 +1,7 @@
 package eu.buildsouthwest.warp;
 
 import com.alpsbte.alpslib.io.database.DatabaseConnection;
-import eu.buildsouthwest.warp.core.command.CreateWarpCommand;
-import eu.buildsouthwest.warp.core.command.DelWarpCommand;
-import eu.buildsouthwest.warp.core.command.SetWarpCommand;
-import eu.buildsouthwest.warp.core.command.WarpCommand;
+import eu.buildsouthwest.warp.core.command.*;
 import eu.buildsouthwest.warp.core.database.DBWarpRepository;
 import eu.buildsouthwest.warp.core.database.DatabaseService;
 import eu.buildsouthwest.warp.core.storage.CaffeineWarpCache;
@@ -72,6 +69,7 @@ public final class WarpSystem extends JavaPlugin {
         plugin.getCommand("createwarp").setExecutor(new CreateWarpCommand(plugin));
         plugin.getCommand("setwarp").setExecutor(new SetWarpCommand(plugin));
         plugin.getCommand("delwarp").setExecutor(new DelWarpCommand(plugin));
+        plugin.getCommand("refreshwarp").setExecutor(new RefreshWarpCommand(plugin));
         plugin.getCommand("warp").setExecutor(new WarpCommand(plugin));
     }
 
