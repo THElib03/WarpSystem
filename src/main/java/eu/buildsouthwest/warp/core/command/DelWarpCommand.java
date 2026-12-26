@@ -20,7 +20,7 @@ import java.util.Optional;
 
 public class DelWarpCommand implements CommandExecutor, TabCompleter {
     private final WarpSystem plugin;
-    private WarpService cache;
+    private final WarpService cache;
 
     private final Component NONPLAYER = Component.text("This command can only be run by a player.", NamedTextColor.RED);
     private final Component EMPTY = Component.text("No arguments were provided.", NamedTextColor.RED);

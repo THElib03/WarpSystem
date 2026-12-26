@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "eu.buildsouthwest"
-version = "0.3-Beta"
+version = "0.4-Beta"
 
 repositories {
     mavenCentral()
@@ -16,10 +16,12 @@ repositories {
         name = "alps-repo"
         url = uri("https://mvn.alps-bte.com/repository/alps-bte/")
     }
+    maven ( "https://repo.bluecolored.de/releases" )
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly ("de.bluecolored:bluemap-api:2.8.4")
     implementation("com.alpsbte.alpslib:alpslib-io:1.2.5")
     implementation("org.mariadb.jdbc:mariadb-java-client:3.5.11")
     implementation("com.zaxxer:HikariCP:7.0.2")
@@ -34,7 +36,6 @@ dependencies {
     // Use JUnit Jupiter for testing
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
-
 }
 
 tasks.test {

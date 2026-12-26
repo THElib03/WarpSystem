@@ -6,16 +6,21 @@ import eu.buildsouthwest.warp.core.model.GeoMetadata;
 import eu.buildsouthwest.warp.core.model.Warp;
 import org.bukkit.Bukkit;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 
 public class WarpService {
     private final WarpSystem plugin;
     private final WarpRepository repo;
     private final WarpCache cache;
+
+    private volatile boolean loaded = false;
+    private final List<Runnable> refreshListeners = new CopyOnWriteArrayList<>();
 
     public WarpService(WarpSystem plugin, WarpRepository repo, WarpCache cache) {
         this.plugin = plugin;
@@ -60,9 +65,14 @@ public class WarpService {
             }
 
             cache.replaceAll(warps);
+            refreshListeners.forEach(Runnable::run);
             plugin.getLogger().info("Warp cache refreshed: " + cache.size() + " warps");
         });
 
         return cache.size();
     }
+
+    public boolean isLoaded(){ return loaded; }
+
+    public void onRefreshed(Runnable listener){ refreshListeners.add(listener); }
 }

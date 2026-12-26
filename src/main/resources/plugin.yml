@@ -10,6 +10,8 @@ prefix: SWEU_Warp
 api-version: '26.3'
 load: POSTWORLD
 
+depend: [BlueMap]
+
 commands:
   createwarp:
     description: Create a new Warp in your position
@@ -35,6 +37,12 @@ commands:
     description: Travel to one of our highlighted builds
     usage: /warp <warp>
 
+  warpmarkers:
+    description: Generate a set of markers for bluemap with the server warps
+    usage: /warpmarkers
+    permission: warp.markers
+    permission-message: You're not allowed to use this command
+
 permissions:
   warp.create:
     description: "If a player can create new warps"
@@ -47,4 +55,7 @@ permissions:
     default: op
   warp.refresh:
     description: "Allow players to update the cache from the database"
+    default: op
+
+  warp.markers:
     default: op

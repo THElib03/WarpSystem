@@ -1,6 +1,7 @@
 package eu.buildsouthwest.warp;
 
 import com.alpsbte.alpslib.io.database.DatabaseConnection;
+import eu.buildsouthwest.warp.core.BlueMapService;
 import eu.buildsouthwest.warp.core.command.*;
 import eu.buildsouthwest.warp.core.database.DBWarpRepository;
 import eu.buildsouthwest.warp.core.database.DatabaseService;
@@ -8,6 +9,7 @@ import eu.buildsouthwest.warp.core.storage.CaffeineWarpCache;
 import eu.buildsouthwest.warp.core.storage.WarpRepository;
 import eu.buildsouthwest.warp.core.storage.WarpService;
 import eu.buildsouthwest.warp.util.WarpConfig;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import space.arim.dazzleconf.Configuration;
 import space.arim.dazzleconf.StandardErrorPrint;
@@ -71,6 +73,13 @@ public final class WarpSystem extends JavaPlugin {
         plugin.getCommand("delwarp").setExecutor(new DelWarpCommand(plugin));
         plugin.getCommand("refreshwarp").setExecutor(new RefreshWarpCommand(plugin));
         plugin.getCommand("warp").setExecutor(new WarpCommand(plugin));
+
+        BlueMapService blueMap = null;
+        if (Bukkit.getPluginManager().getPlugin("BlueMap") != null) {
+            blueMap = new BlueMapService(this);
+            blueMap.register();
+        }
+        plugin.getCommand("warpmarkers").setExecutor(new WarpMarkersCommand(plugin, blueMap));
     }
 
     @Override
