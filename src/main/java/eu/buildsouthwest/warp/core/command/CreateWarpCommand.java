@@ -1,0 +1,115 @@
+package eu.buildsouthwest.warp.core.command;
+
+import eu.buildsouthwest.warp.WarpSystem;
+import eu.buildsouthwest.warp.core.api.ApiService;
+import eu.buildsouthwest.warp.core.model.Author;
+import eu.buildsouthwest.warp.core.model.GeoMetadata;
+import eu.buildsouthwest.warp.core.model.Warp;
+import eu.buildsouthwest.warp.core.storage.WarpService;
+import eu.buildsouthwest.warp.util.NameSanitizer;
+import eu.buildsouthwest.warp.util.NameValidator;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+public class CreateWarpCommand implements CommandExecutor {
+    private final Component NONPLAYER = Component.text("This command can only be run by a player.", NamedTextColor.RED);
+    private final Component INVALID_NAME = Component.text("Invalid warp name! Please use standard characters from the Latin alphabet.", NamedTextColor.RED);
+    private final Component GEO_ERROR = Component.text("Failed to fetch geolocation of the warp, please contact staff about this message.", NamedTextColor.RED);
+    private final Component OSM_ERROR = Component.text("Failed to reach OpenStreetMap locator API, please contact staff about this message.", NamedTextColor.RED);
+    private final Component PARSE_ERROR = Component.text("Failed to process the new warp name, please make sure to not use special characters, emojis and only characters from the Latin alphabet or you can contact staff about this message.", NamedTextColor.RED);
+    private final Component ERROR = Component.text("Failed to reach APIs for warp creation, please contact staff about this message.", NamedTextColor.RED);
+    private final Component SUCCESS = Component.text("New warp created, name is ", NamedTextColor.GREEN);
+
+    private final WarpSystem plugin;
+    private final ApiService api;
+    private final WarpService cache;
+
+    public CreateWarpCommand(WarpSystem plugin) {
+        this.plugin = plugin;
+        this.api = new ApiService();
+        this.cache = plugin.getCacheService();
+    }
+
+    @Override
+    public boolean onCommand(CommandSender cs, Command cm, String label, String[] args) {
+        if(!(cs instanceof Player pl)){
+            cs.sendMessage(NONPLAYER);
+            return true;
+        }
+
+        UUID uuid = UUID.randomUUID();
+        Optional<String> possibleName = parseName(args);
+        if(possibleName.isEmpty()){
+            pl.sendMessage(INVALID_NAME);
+            return false;
+        }
+        String warpName = possibleName.get();
+
+        double x = Math.round(pl.getLocation().getX() * 100.0) / 100.0;
+        double y = Math.round(pl.getLocation().getY() * 100.0) / 100.0;
+        double z = Math.round(pl.getLocation().getZ() * 100.0) / 100.0;
+        float pitch = (float) (Math.round(pl.getLocation().getPitch() * 100.0) / 100.0);
+        float yaw = (float) (Math.round(pl.getLocation().getYaw() * 100.0) / 100.0);
+
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            try{
+                Optional<GeoMetadata> geo = api.fetchCoords(x, z).join();
+                if(geo.isEmpty()){
+                    pl.sendMessage(GEO_ERROR);
+                    return;
+                }
+
+                Optional<String> loc = api.fetchLocation(geo.get()).join();
+                if(loc.isEmpty()){
+                    pl.sendMessage(OSM_ERROR);
+                    return;
+                }
+                Optional<String> opt = parseName(loc.get().split(" "));
+                if(opt.isEmpty()){
+                    pl.sendMessage(PARSE_ERROR);
+                    return;
+                }
+
+                Author newAuthor = new Author(pl.getUniqueId(), pl.getName());
+                String fullName = opt.get() + "_" + warpName;
+                Warp newWarp = new Warp(uuid, fullName, pl.getWorld().getName(), "", "warp", x, y, z, pitch, yaw, "minecraft:yellow_wool", Optional.of(newAuthor), geo, Optional.empty(), Optional.empty());
+
+                cache.create(newWarp, newAuthor, geo.get());
+                pl.sendMessage(SUCCESS.append(Component.text(fullName, NamedTextColor.YELLOW)));
+            } catch (Exception e) {
+                pl.sendMessage(ERROR);
+                throw new RuntimeException(e);
+            }
+        });
+
+        return true;
+    }
+
+    private Optional<String> parseName(String[] args) {
+        if(args.length < 1) return Optional.empty();
+
+        String joined = Arrays.stream(args)
+                .map(NameSanitizer::sanitize)
+                .filter(w -> w.chars().anyMatch(Character::isLetterOrDigit))
+                .map(w -> capitalize(w.toLowerCase(Locale.ENGLISH)))
+                .collect(Collectors.joining("-"));
+
+        return NameValidator.validate(joined);
+    }
+
+    private static String capitalize(String s) {
+        if (s == null || s.isEmpty()) return "";
+        return s.substring(0, 1).toUpperCase(Locale.ENGLISH) + s.substring(1);
+    }
+}

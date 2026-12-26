@@ -1,4 +1,61 @@
 name: WarpSystem
-version: '0.1-Alpha'
+version: '0.4-Beta'
+description: "Custom database controller for Build SouthWest Europe's server"
+authors:
+  - DonatiFilippo
+  - THElib03
+
 main: eu.buildsouthwest.warp.WarpSystem
-api-version: '26.1.2'
+prefix: SWEU_Warp
+api-version: '26.3'
+load: POSTWORLD
+
+depend: [BlueMap]
+
+commands:
+  createwarp:
+    description: Create a new Warp in your position
+    usage: /createwarp <name> <player>
+    permission: warp.create
+    permission-message: You're not allowed to use this command
+  setwarp:
+    description: Edit some value of an existing warp
+    usage: /setwarp <warp> <field> [value]
+    permission: warp.set
+    permission-message: You're not allowed to use this command
+  delwarp:
+    description: Delete a warp
+    usage: /delwarp <warp>
+    permission: warp.delete
+    permission-message: You're not allowed to use this command
+  refreshwarp:
+    description: Flush the cache and populate it from the DB
+    usage: /refreshwarp
+    permission: warp.refresh
+    permission-message: You're not allowed to use this command
+  warp:
+    description: Travel to one of our highlighted builds
+    usage: /warp <warp>
+
+  warpmarkers:
+    description: Generate a set of markers for bluemap with the server warps
+    usage: /warpmarkers
+    permission: warp.markers
+    permission-message: You're not allowed to use this command
+
+permissions:
+  warp.create:
+    description: "If a player can create new warps"
+    default: op
+  warp.set:
+    description: "If the player can edit basic info of the warps"
+    default: op
+  warp.delete:
+    description: "If the player can delete warps"
+    default: op
+  warp.refresh:
+    description: "Allow players to update the cache from the database"
+    default: op
+
+  warp.markers:
+    default: op
